@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#e0164a">
+<title>Tik Tok Evo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141418'/%3E%3Ccircle cx='27' cy='32' r='12' fill='%23e0164a'/%3E%3Ccircle cx='39' cy='32' r='12' fill='%2313c9c3' fill-opacity='.85'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;font:16px/1.55 Inter,system-ui,sans-serif;color:#141418;
+ background:radial-gradient(900px 560px at 85% 0%,#ff5a8a 0,transparent 62%),radial-gradient(760px 480px at 0% 100%,#a80d36 0,transparent 60%),#e0164a}
+.card{width:min(420px,100%);background:#fff;border-radius:26px;padding:30px 28px 24px;box-shadow:0 30px 70px -30px rgba(40,0,15,.6)}
+.logo{display:flex;align-items:center;gap:9px;font:800 24px Sora,sans-serif;margin-bottom:22px}
+.logo i{width:14px;height:14px;border-radius:50%;background:#e0164a;box-shadow:5px 0 0 #13c9c3}
+h1{font:800 26px/1.15 Sora,sans-serif;margin:0 0 8px}
+p{margin:0 0 20px;color:#5b5b66}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.pw{position:relative}
+input[type=password],input[type=text]{width:100%;font:inherit;font-size:17px;padding:13px 52px 13px 16px;border-radius:14px;border:1.5px solid #e6e6ea;background:#f6f6f8;color:#141418;min-height:50px}
+input:focus{outline:3px solid #13c9c3;outline-offset:1px;border-color:transparent}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;cursor:pointer;color:#5b5b66;font-size:18px;border-radius:10px}
+.rem{display:flex;align-items:center;gap:10px;margin:14px 0 18px;font-size:15px;font-weight:500;cursor:pointer}
+.rem input{width:20px;height:20px;accent-color:#e0164a}
+button.go{width:100%;min-height:50px;border:0;border-radius:999px;background:#e0164a;color:#fff;font:600 17px Inter,sans-serif;cursor:pointer;transition:filter .2s,transform .15s}
+button.go:hover{filter:brightness(1.06)}button.go:active{transform:scale(.99)}
+button.go[disabled]{opacity:.7;cursor:progress}
+.err{color:#c0103c;font-weight:600;font-size:14px;min-height:1.4em;margin:10px 0 0}
+.foot{margin:16px 0 0;font-size:13px;color:#8a8b91;text-align:center}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <div class="logo"><i></i>Tik Tok Evo</div>
+  <h1>Acceso del equipo</h1>
+  <p>Ingresá la clave que te pasó tu patrocinador para abrir la guía.</p>
+  <form id="f" autocomplete="on">
+    <label for="k">Clave</label>
+    <div class="pw"><input id="k" type="password" autocomplete="current-password" required autofocus><button type="button" class="eye" id="eye" aria-label="Mostrar la clave">👁</button></div>
+    <label class="rem"><input type="checkbox" id="r" checked> Recordarme en este dispositivo</label>
+    <button class="go" id="go">Entrar</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+  <div class="foot">Material de uso interno del equipo.</div>
+</main>
+<script>
+{
+const SALT="PW23qHHL8/m7xa+j2NsoyA==",ITER=310000;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const to64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const get=k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)}catch(e){return null}};
+let blob;
+const payload=()=>blob||(blob=fetch("guia.bin",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("net");return r.arrayBuffer()}));
+const open=async raw=>{
+  const key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+  const u=new Uint8Array(await payload());
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},key,u.slice(12));
+  return new TextDecoder().decode(pt)};
+const show=html=>{document.open();document.write(html);document.close()};
+const f=document.getElementById("f"),k=document.getElementById("k"),err=document.getElementById("err"),go=document.getElementById("go");
+document.getElementById("eye").onclick=()=>{k.type=k.type==="password"?"text":"password";k.focus()};
+(async()=>{const saved=get("tte-k");if(!saved)return;
+  try{show(await open(b64(saved)))}catch(e){try{localStorage.removeItem("tte-k");sessionStorage.removeItem("tte-k")}catch(_){} }})();
+f.addEventListener("submit",async e=>{e.preventDefault();err.textContent="";go.disabled=true;go.textContent="Abriendo…";
+  try{
+    const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(k.value),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(SALT),iterations:ITER,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"]);
+    const raw=await crypto.subtle.exportKey("raw",key);
+    const html=await open(raw);
+    const s=to64(raw);
+    try{sessionStorage.setItem("tte-k",s);if(document.getElementById("r").checked)localStorage.setItem("tte-k",s)}catch(_){}
+    show(html);
+  }catch(x){
+    go.disabled=false;go.textContent="Entrar";
+    err.textContent=x&&x.message==="net"?"No se pudo cargar la guía. Revisá tu conexión.":"Clave incorrecta. Probá de nuevo.";
+    const c=document.getElementById("card");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");k.select();
+  }});
+}
+</script>
+</body>
+</html>
